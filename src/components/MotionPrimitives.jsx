@@ -53,17 +53,35 @@ export function ToothLogo({ className = 'w-6 h-6' }) {
 }
 
 /**
- * 3D-Tilt карточка на базе useMotionValue + useSpring
+ * 3D-Tilt карточка: активна ТОЛЬКО на устройствах с мышью (@media (hover: hover) и >= 768px).
+ * На тач-экранах рендерит стабильный блок без рывков при скролле пальцем.
  */
 export function TiltCard({ children, className = '', maxTilt = 5.5 }) {
   const cardRef = useRef(null);
+  const [canHoverTilt, setCanHoverTilt] = useState(false);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
   const [glarePos, setGlarePos] = useState({ x: 50, y: 50, active: false });
 
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)');
+    const update = () => setCanHoverTilt(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
   const springConfig = { stiffness: 220, damping: 22, mass: 0.5 };
   const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [maxTilt, -maxTilt]), springConfig);
   const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-maxTilt, maxTilt]), springConfig);
+
+  if (!canHoverTilt) {
+    return (
+      <div className={`relative overflow-hidden ${className}`}>
+        <div className="relative z-10 h-full flex flex-col justify-between">{children}</div>
+      </div>
+    );
+  }
 
   const handleMouseMove = (e) => {
     if (!cardRef.current) return;
@@ -97,7 +115,6 @@ export function TiltCard({ children, className = '', maxTilt = 5.5 }) {
       transition={{ duration: 0.25 }}
       className={`relative overflow-hidden ${className}`}
     >
-      {/* Мягкий световой отклик за курсором */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-300"
@@ -116,14 +133,14 @@ export function TiltCard({ children, className = '', maxTilt = 5.5 }) {
  */
 export function AnimatedCounter({ value, decimals = 0, suffix = '', prefix = '' }) {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.35 });
+  const isInView = useInView(ref, { once: true, amount: 0.25 });
   const [display, setDisplay] = useState(decimals > 0 ? (0).toFixed(decimals) : '0');
 
   useEffect(() => {
     if (!isInView) return;
     const target = Number(value) || 0;
     const controls = animate(0, target, {
-      duration: 1.7,
+      duration: 1.4,
       ease: [0.22, 1, 0.36, 1],
       onUpdate: (latest) => {
         if (decimals > 0) {

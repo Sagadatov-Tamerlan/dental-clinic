@@ -18,10 +18,10 @@ export default function App() {
   }, [config.name, config.city]);
 
   return (
-    <div className="min-h-screen bg-white text-[#0F172A] flex flex-col">
+    <div className="min-h-screen w-full max-w-[100vw] overflow-x-hidden bg-white text-[#0F172A] flex flex-col pb-24 md:pb-0">
       <ReadingProgressBar />
       <Header config={config} />
-      <main className="flex-1">
+      <main className="flex-1 w-full overflow-x-hidden">
         <HeroSection config={config} />
         <TrustStrip config={config} />
         <ServicesBento config={config} />

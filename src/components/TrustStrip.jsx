@@ -21,7 +21,6 @@ const FACT_ICONS = {
 const isProvided = (val) => val !== null && val !== undefined && val !== '';
 
 export default function TrustStrip({ config }) {
-  // 1. Собираем только РЕАЛЬНО заданные счётчики из config.js (без фейков)
   const realCounters = [];
 
   if (isProvided(config.rating)) {
@@ -61,11 +60,10 @@ export default function TrustStrip({ config }) {
       value: config.patientsCount,
       decimals: 0,
       suffix: '+',
-      label: 'Пациентов прошли лечение у нас',
+      label: 'Пациентов прошли лечение',
     });
   }
 
-  // 2. Оставшиеся слоты до 4 карточек заполняем честными универсальными фактами о сервисе
   const fallbacks = (config.fallbackTrustFacts || []).map((fact) => ({
     type: 'fact',
     icon: FACT_ICONS[fact.icon] || ShieldCheck,
@@ -78,20 +76,21 @@ export default function TrustStrip({ config }) {
   const cards = [...realCounters, ...fallbacks].slice(0, 4);
 
   return (
-    <section className="py-8 sm:py-12 bg-white relative z-10">
+    <section className="py-6 sm:py-12 bg-white relative z-10 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* На смартфоне — компактная сетка 2x2 (grid-cols-2 gap-3) */}
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.15 }}
           variants={{
             hidden: { opacity: 0 },
             visible: {
               opacity: 1,
-              transition: { staggerChildren: 0.1 },
+              transition: { staggerChildren: 0.07 },
             },
           }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6"
         >
           {cards.map((item, idx) => {
             const Icon = item.icon;
@@ -99,28 +98,28 @@ export default function TrustStrip({ config }) {
               <motion.div
                 key={idx}
                 variants={{
-                  hidden: { opacity: 0, y: 22 },
+                  hidden: { opacity: 0, y: 14 },
                   visible: {
                     opacity: 1,
                     y: 0,
-                    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+                    transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
                   },
                 }}
-                className="rounded-3xl bg-[#F4F7FA] border border-slate-200/75 p-6 sm:p-7 hover:bg-white hover:shadow-swiss-card transition-all duration-300"
+                className="rounded-2xl sm:rounded-3xl bg-[#F4F7FA] border border-slate-200/75 p-4 sm:p-7 min-w-0"
               >
-                <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="flex items-center justify-between gap-1.5 mb-3 sm:mb-4">
                   <div
-                    className={`w-10 h-10 rounded-2xl flex items-center justify-center ${item.iconBg}`}
+                    className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 ${item.iconBg}`}
                   >
-                    <Icon className="w-5 h-5" />
+                    <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <span className="text-[11px] font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-full border border-slate-200/70">
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full border border-slate-200/70 truncate">
                     {item.badge || `0${idx + 1}`}
                   </span>
                 </div>
 
                 {item.type === 'counter' ? (
-                  <div className="font-display font-extrabold text-2xl sm:text-3xl text-[#0F172A] tracking-tight">
+                  <div className="font-display font-extrabold text-xl sm:text-3xl text-[#0F172A] tracking-tight">
                     <AnimatedCounter
                       value={item.value}
                       decimals={item.decimals}
@@ -129,12 +128,12 @@ export default function TrustStrip({ config }) {
                     />
                   </div>
                 ) : (
-                  <div className="font-display font-extrabold text-xl sm:text-2xl text-[#0F172A] tracking-tight">
+                  <div className="font-display font-extrabold text-base sm:text-2xl text-[#0F172A] tracking-tight leading-snug break-words">
                     {item.title}
                   </div>
                 )}
 
-                <p className="text-xs sm:text-sm text-slate-600 font-medium mt-2 leading-relaxed">
+                <p className="text-[11px] sm:text-sm text-slate-600 font-medium mt-1.5 sm:mt-2 leading-snug">
                   {item.label}
                 </p>
               </motion.div>
